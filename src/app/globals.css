@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-dm-sans: 'DM Sans', sans-serif;
+  --font-syne: 'Syne', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-dm-sans), sans-serif;
+  background: #fafafa;
+  color: #0a0a0a;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-syne), sans-serif;
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-brand-black text-brand-white px-6 py-3 rounded-full font-medium text-sm
+           transition-all duration-200 hover:opacity-80 hover:-translate-y-0.5 cursor-pointer border-none;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent text-brand-black px-6 py-3 rounded-full font-medium text-sm
+           border border-brand-gray2 transition-all duration-200 hover:border-brand-black cursor-pointer;
+  }
+
+  .section-container {
+    @apply max-w-screen-xl mx-auto px-6 py-20;
+  }
+
+  .product-card {
+    @apply cursor-pointer;
+  }
+
+  .product-card:hover .product-actions {
+    @apply opacity-100;
+  }
+
+  .product-actions {
+    @apply opacity-0 transition-opacity duration-200;
+  }
+}
