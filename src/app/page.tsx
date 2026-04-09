@@ -1,38 +1,29 @@
 'use client'
-import { Suspense, useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
-import Hero from '@/components/shop/Hero'
+import Footer from '@/components/layout/Footer'
 import Categories from '@/components/shop/Categories'
+import Hero from '@/components/shop/Hero'
+import PaymentSection from '@/components/shop/PaymentSection'
 import ProductGrid from '@/components/shop/ProductGrid'
 import PromoBanner from '@/components/shop/PromoBanner'
-import PaymentSection from '@/components/shop/PaymentSection'
-import Footer from '@/components/layout/Footer'
+import { useRouter } from 'next/navigation'
 
-function HomeContent() {
-  const searchParams = useSearchParams()
-  const catParam = searchParams.get('cat') || 'all'
-  const [selectedCategory, setSelectedCategory] = useState<string>(catParam)
+export default function HomePage() {
+  const router = useRouter()
 
-  useEffect(() => {
-    setSelectedCategory(catParam)
-  }, [catParam])
+  function handleCategorySelect(cat: string) {
+    if (cat && cat !== 'all') {
+      router.push(`/categoria/${encodeURIComponent(cat)}`)
+    }
+  }
 
   return (
     <>
       <Hero />
-      <Categories onSelect={setSelectedCategory} selected={selectedCategory} />
-      <ProductGrid category={selectedCategory} />
-      <PromoBanner onSelectCategory={setSelectedCategory} />
+      <Categories onSelect={handleCategorySelect} selected="all" />
+      <ProductGrid category="all" />
+      <PromoBanner onSelectCategory={handleCategorySelect} />
       <PaymentSection />
       <Footer />
     </>
-  )
-}
-
-export default function HomePage() {
-  return (
-    <Suspense>
-      <HomeContent />
-    </Suspense>
   )
 }

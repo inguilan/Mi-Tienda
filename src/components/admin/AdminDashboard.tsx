@@ -1,10 +1,10 @@
 'use client'
-import { useState } from 'react'
 import { useAdmin } from '@/lib/adminStore'
 import { CATEGORIES } from '@/lib/products'
 import { formatPrice } from '@/lib/utils'
-import { LogOut, Package, Tag, Settings, ToggleLeft, ToggleRight, Edit3, Save, X, Trash2, Plus } from 'lucide-react'
 import { Product } from '@/types'
+import { Edit3, ImagePlus, LogOut, Package, Plus, Save, Settings, Tag, ToggleLeft, ToggleRight, Trash2, X } from 'lucide-react'
+import React, { useState } from 'react'
 
 type Tab = 'products' | 'promos' | 'settings'
 
@@ -28,6 +28,7 @@ export default function AdminDashboard() {
   const [waInput, setWaInput] = useState(whatsappNumber)
   const [nameInput, setNameInput] = useState(storeName)
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
+  const [expandedProduct, setExpandedProduct] = useState<number | null>(null)
 
   function startEdit(p: Product) {
     setEditing(p.id)
@@ -37,6 +38,7 @@ export default function AdminDashboard() {
       badge: p.badge, description: p.description,
       colorsStr: p.colors.join(', '),
       sizesStr: p.sizes.join(', '),
+      images: p.images,
     })
   }
 
@@ -58,10 +60,36 @@ export default function AdminDashboard() {
       stock: newForm.stock, description: newForm.description,
       colors: newForm.colors.split(',').map(s => s.trim()).filter(Boolean),
       sizes: newForm.sizes.split(',').map(s => s.trim()).filter(Boolean),
-      images: [],
+      images: newForm.images,
     })
     setNewForm({ ...EMPTY_FORM })
     setShowNewForm(false)
+  }
+
+  function handleNewImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files
+    if (!files) return
+    Array.from(files).forEach(file => {
+      const reader = new FileReader()
+      reader.onload = (ev) => {
+        const dataUrl = ev.target?.result as string
+        setNewForm(prev => ({ ...prev, images: [...prev.images, dataUrl] }))
+      }
+      reader.readAsDataURL(file)
+    })
+  }
+
+  function handleEditImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files
+    if (!files) return
+    Array.from(files).forEach(file => {
+      const reader = new FileReader()
+      reader.onload = (ev) => {
+        const dataUrl = ev.target?.result as string
+        setEditForm(prev => ({ ...prev, images: [...(prev.images || []), dataUrl] }))
+      }
+      reader.readAsDataURL(file)
+    })
   }
 
   const TABS = [
@@ -184,6 +212,24 @@ export default function AdminDashboard() {
                     <label className={labelCls}>Descripción</label>
                     <textarea rows={2} className={inputCls + ' resize-none'} placeholder="Describe el producto..." value={newForm.description} onChange={e => setNewForm({ ...newForm, description: e.target.value })} />
                   </div>
+                  <div className="md:col-span-2">
+                    <label className={labelCls}>Fotos del producto</label>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {newForm.images.map((img, i) => (
+                        <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-brand-gray2">
+                          <img src={img} alt="" className="w-full h-full object-cover" />
+                          <button type="button" onClick={() => setNewForm(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== i) }))} className="absolute top-0.5 right-0.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center cursor-pointer border-none p-0">
+                            <X size={9} />
+                          </button>
+                        </div>
+                      ))}
+                      <label className="w-20 h-20 rounded-xl border-2 border-dashed border-brand-gray2 flex flex-col items-center justify-center cursor-pointer hover:border-brand-black transition-colors gap-1">
+                        <input type="file" accept="image/*" multiple className="hidden" onChange={handleNewImageUpload} />
+                        <ImagePlus size={18} className="text-brand-gray3" />
+                        <span className="text-[10px] text-brand-gray3">Agregar</span>
+                      </label>
+                    </div>
+                  </div>
                   <div className="md:col-span-2 flex gap-3">
                     <button onClick={handleAddProduct} className="flex items-center gap-2 bg-brand-black text-white px-5 py-2 rounded-full text-sm font-semibold cursor-pointer border-none font-sans hover:opacity-80 transition-opacity">
                       <Plus size={13} /> Agregar producto
@@ -248,6 +294,24 @@ export default function AdminDashboard() {
                       <label className={labelCls}>Descripción</label>
                       <textarea rows={2} className={inputCls + ' resize-none'} value={editForm.description || ''} onChange={e => setEditForm({ ...editForm, description: e.target.value })} />
                     </div>
+                    <div className="md:col-span-2">
+                      <label className={labelCls}>Fotos del producto</label>
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        {(editForm.images || []).map((img, i) => (
+                          <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-brand-gray2">
+                            <img src={img} alt="" className="w-full h-full object-cover" />
+                            <button type="button" onClick={() => setEditForm(prev => ({ ...prev, images: (prev.images || []).filter((_, idx) => idx !== i) }))} className="absolute top-0.5 right-0.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center cursor-pointer border-none p-0">
+                              <X size={9} />
+                            </button>
+                          </div>
+                        ))}
+                        <label className="w-20 h-20 rounded-xl border-2 border-dashed border-brand-gray2 flex flex-col items-center justify-center cursor-pointer hover:border-brand-black transition-colors gap-1">
+                          <input type="file" accept="image/*" multiple className="hidden" onChange={handleEditImageUpload} />
+                          <ImagePlus size={18} className="text-brand-gray3" />
+                          <span className="text-[10px] text-brand-gray3">Agregar</span>
+                        </label>
+                      </div>
+                    </div>
                     <div className="md:col-span-2 flex gap-3">
                       <button onClick={() => saveEdit(p.id)} className="flex items-center gap-2 bg-brand-green text-white px-4 py-2 rounded-full text-sm font-semibold cursor-pointer border-none font-sans hover:opacity-85 transition-opacity">
                         <Save size={13} /> Guardar
@@ -258,40 +322,79 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-brand-gray rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
-                      {p.emoji}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-display font-bold text-sm truncate">{p.name}</p>
-                      <p className="text-xs text-brand-gray3">{p.category} · {formatPrice(p.price)}</p>
-                      <p className="text-xs text-brand-gray3">{p.colors.join(', ')}{p.sizes.length > 0 ? ` · Tallas: ${p.sizes.join(', ')}` : ''}</p>
-                    </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className={`text-xs font-bold px-3 py-1 rounded-full ${p.stock ? 'bg-brand-green-light text-brand-green' : 'bg-red-50 text-red-600'}`}>
-                        {p.stock ? 'En stock' : 'Agotado'}
-                      </span>
-                      <button onClick={() => toggleStock(p.id)} className="bg-transparent border-none cursor-pointer text-brand-gray3 hover:text-brand-black transition-colors" title="Toggle stock">
-                        {p.stock ? <ToggleRight size={26} className="text-brand-green" /> : <ToggleLeft size={26} />}
-                      </button>
-                      <button onClick={() => startEdit(p)} className="flex items-center gap-1.5 border border-brand-gray2 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:border-brand-black transition-colors bg-transparent font-sans">
-                        <Edit3 size={11} /> Editar
-                      </button>
-                      {confirmDelete === p.id ? (
-                        <div className="flex items-center gap-1.5">
-                          <button onClick={() => deleteProduct(p.id)} className="flex items-center gap-1.5 bg-red-600 text-white border-none rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:bg-red-700 transition-colors font-sans">
-                            Confirmar
-                          </button>
-                          <button onClick={() => setConfirmDelete(null)} className="flex items-center bg-transparent border border-brand-gray2 rounded-xl px-2 py-1.5 text-xs cursor-pointer hover:border-brand-gray3 transition-colors font-sans">
-                            <X size={11} />
-                          </button>
-                        </div>
-                      ) : (
-                        <button onClick={() => setConfirmDelete(p.id)} className="flex items-center gap-1.5 border border-red-200 text-red-500 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:border-red-400 transition-colors bg-transparent font-sans">
-                          <Trash2 size={11} /> Eliminar
+                  <div>
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 bg-brand-gray rounded-xl flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden">
+                        {p.images && p.images.length > 0
+                          ? <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />
+                          : p.emoji}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-display font-bold text-sm truncate">{p.name}</p>
+                        <p className="text-xs text-brand-gray3">{p.brand} · {p.category} · {formatPrice(p.price)}{p.oldPrice ? <span className="line-through ml-1 opacity-60">{formatPrice(p.oldPrice)}</span> : null}</p>
+                        <p className="text-xs text-brand-gray3 truncate">{p.colors.join(', ')}{p.sizes.length > 0 ? ` · Tallas: ${p.sizes.join(', ')}` : ''}</p>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
+                        <button onClick={() => setExpandedProduct(expandedProduct === p.id ? null : p.id)} className="flex items-center gap-1.5 border border-brand-gray2 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:border-brand-black transition-colors bg-transparent font-sans">
+                          {expandedProduct === p.id ? 'Ocultar' : 'Ver detalles'}
                         </button>
-                      )}
+                        <span className={`text-xs font-bold px-3 py-1 rounded-full ${p.stock ? 'bg-brand-green-light text-brand-green' : 'bg-red-50 text-red-600'}`}>
+                          {p.stock ? 'En stock' : 'Agotado'}
+                        </span>
+                        <button onClick={() => toggleStock(p.id)} className="bg-transparent border-none cursor-pointer text-brand-gray3 hover:text-brand-black transition-colors" title="Toggle stock">
+                          {p.stock ? <ToggleRight size={26} className="text-brand-green" /> : <ToggleLeft size={26} />}
+                        </button>
+                        <button onClick={() => startEdit(p)} className="flex items-center gap-1.5 border border-brand-gray2 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:border-brand-black transition-colors bg-transparent font-sans">
+                          <Edit3 size={11} /> Editar
+                        </button>
+                        {confirmDelete === p.id ? (
+                          <div className="flex items-center gap-1.5">
+                            <button onClick={() => deleteProduct(p.id)} className="flex items-center gap-1.5 bg-red-600 text-white border-none rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:bg-red-700 transition-colors font-sans">
+                              Confirmar
+                            </button>
+                            <button onClick={() => setConfirmDelete(null)} className="flex items-center bg-transparent border border-brand-gray2 rounded-xl px-2 py-1.5 text-xs cursor-pointer hover:border-brand-gray3 transition-colors font-sans">
+                              <X size={11} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button onClick={() => setConfirmDelete(p.id)} className="flex items-center gap-1.5 border border-red-200 text-red-500 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer hover:border-red-400 transition-colors bg-transparent font-sans">
+                            <Trash2 size={11} /> Eliminar
+                          </button>
+                        )}
+                      </div>
                     </div>
+                    {expandedProduct === p.id && (
+                      <div className="mt-4 pt-4 border-t border-brand-gray2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <p className={labelCls}>Descripción</p>
+                          <p className="text-sm text-brand-gray3 leading-relaxed">{p.description || 'Sin descripción'}</p>
+                        </div>
+                        <div>
+                          <p className={labelCls}>Características</p>
+                          <div className="flex flex-col gap-1 text-sm">
+                            {p.badge && <span>Badge: <span className="font-semibold">{p.badge === 'new' ? 'Nuevo' : p.badge === 'promo' ? 'Promoción' : 'Agotado'}</span></span>}
+                            {p.oldPrice && <span>Precio anterior: <span className="font-semibold">{formatPrice(p.oldPrice)}</span></span>}
+                            {p.colors.length > 0 && <span>Colores: <span className="font-semibold">{p.colors.join(', ')}</span></span>}
+                            {p.sizes.length > 0 && <span>Tallas: <span className="font-semibold">{p.sizes.join(', ')}</span></span>}
+                            <span className="text-brand-gray3 text-xs">ID: #{p.id}</span>
+                          </div>
+                        </div>
+                        <div className="md:col-span-2">
+                          <p className={labelCls}>Fotos del producto ({p.images?.length || 0})</p>
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            {p.images && p.images.length > 0 ? (
+                              p.images.map((img, i) => (
+                                <div key={i} className="w-24 h-24 rounded-xl overflow-hidden border border-brand-gray2">
+                                  <img src={img} alt={`${p.name} ${i + 1}`} className="w-full h-full object-cover" />
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-xs text-brand-gray3 py-3">Sin fotos. Haz clic en <strong>Editar</strong> para agregar imágenes.</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -337,7 +440,7 @@ export default function AdminDashboard() {
             <div>
               <label className={labelCls}>Número de WhatsApp</label>
               <input className="w-full border-[1.5px] border-brand-gray2 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-black transition-colors font-sans" value={waInput} onChange={e => setWaInput(e.target.value)} placeholder="+57 300 000 0000" />
-              <p className="text-xs text-brand-gray3 mt-1">Incluye código de país ej: +57 300 000 0000</p>
+              <p className="text-xs text-brand-gray3 mt-1">Incluye código de país ej: +57 3235806283</p>
             </div>
             <button onClick={() => { setWhatsapp(waInput); setStoreName(nameInput); alert('¡Cambios guardados!') }} className="self-start btn-primary">
               Guardar cambios

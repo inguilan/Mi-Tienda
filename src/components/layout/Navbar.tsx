@@ -3,14 +3,47 @@ import Link from 'next/link'
 import { ShoppingBag, Menu, X } from 'lucide-react'
 import { useCart } from '@/lib/store'
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 const NAV_LINKS = [
   { label: 'Inicio', href: '/' },
-  { label: 'Ropa', href: '/?cat=Ropa' },
-  { label: 'Belleza', href: '/?cat=Belleza' },
-  { label: 'Tecnología', href: '/?cat=Tecnología' },
-  { label: 'Vitaminas', href: '/?cat=Vitaminas' },
+  { label: 'Ropa', href: '/categoria/Ropa' },
+  { label: 'Belleza', href: '/categoria/Belleza' },
+  { label: 'Tecnología', href: '/categoria/Tecnolog%C3%ADa' },
+  { label: 'Vitaminas', href: '/categoria/Vitaminas' },
 ]
+
+function NavLinks({ mobile = false, onLinkClick }: { mobile?: boolean; onLinkClick?: () => void }) {
+  const pathname = usePathname()
+
+  return (
+    <>
+      {NAV_LINKS.map((link) => {
+        const isActive =
+          link.href === '/'
+            ? pathname === '/'
+            : pathname.startsWith('/categoria/') && decodeURIComponent(pathname) === decodeURIComponent(link.href)
+
+        return (
+          <li key={link.label}>
+            <Link
+              href={link.href}
+              onClick={onLinkClick}
+              className={`text-sm no-underline transition-all
+                ${mobile ? 'block py-1' : 'tracking-wide'}
+                ${isActive
+                  ? 'font-extrabold text-brand-black border-b-2 border-brand-black pb-0.5'
+                  : 'font-medium text-brand-black hover:opacity-50'
+                }`}
+            >
+              {link.label}
+            </Link>
+          </li>
+        )
+      })}
+    </>
+  )
+}
 
 export default function Navbar() {
   const { count, toggleCart } = useCart()
@@ -26,21 +59,11 @@ export default function Navbar() {
 
         {/* Desktop links */}
         <ul className="hidden md:flex gap-8 list-none">
-          {NAV_LINKS.map((link) => (
-            <li key={link.label}>
-              <Link
-                href={link.href}
-                className="text-sm font-medium tracking-wide text-brand-black no-underline transition-opacity hover:opacity-50"
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
+          <NavLinks />
         </ul>
 
         {/* Actions */}
         <div className="flex items-center gap-3">
-          {/* Cart */}
           <button
             onClick={toggleCart}
             className="relative flex items-center justify-center w-10 h-10 rounded-full border border-brand-gray2 hover:border-brand-black transition-colors cursor-pointer bg-transparent"
@@ -53,7 +76,6 @@ export default function Navbar() {
             )}
           </button>
 
-          {/* Mobile menu */}
           <button
             className="md:hidden bg-transparent border-none cursor-pointer"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -67,17 +89,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="md:hidden border-t border-brand-gray2 bg-brand-white px-6 py-4">
           <ul className="list-none flex flex-col gap-3">
-            {NAV_LINKS.map((link) => (
-              <li key={link.label}>
-                <Link
-                  href={link.href}
-                  className="text-sm font-medium text-brand-black no-underline"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            <NavLinks mobile onLinkClick={() => setMobileOpen(false)} />
           </ul>
         </div>
       )}

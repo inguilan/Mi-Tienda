@@ -30,8 +30,22 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <div className="product-card group">
       {/* Image */}
-      <div className="relative bg-brand-gray rounded-2xl aspect-[3/4] flex items-center justify-center text-6xl mb-4 overflow-hidden transition-colors duration-300 group-hover:bg-brand-gray2">
-        <span>{product.emoji}</span>
+      <div className="relative bg-brand-gray rounded-2xl aspect-[3/4] overflow-hidden mb-4 transition-colors duration-300 group-hover:bg-brand-gray2">
+        {product.images && product.images.length > 0 ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="1.2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+          </div>
+        )}
 
         {/* Badges */}
         {!product.stock && (
